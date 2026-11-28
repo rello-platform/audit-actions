@@ -42,6 +42,13 @@ The `EXACT_REGISTRY` promotes Rello's read-side action union shipped in
 canonical rows that are **excluded from the dropdown** and pending a Kelly-gated
 relocation off `AuditLog` (OQ-3).
 
+## Recent additions
+
+- **v0.17.0 (HI-72, Home Insight v1):** four exact domain-event actions, active and
+  retained — `billing.meter_cap.updated` (HI-11 Change cap, HI-54 setup cap),
+  `agent.phone_verified` (HI-41), `home_insight.sponsorship.created` (HI-55) and
+  `home_insight.sponsorship.moved` (HI-69). No new family.
+
 ## API
 
 ```ts

@@ -92,15 +92,15 @@ test("RETAIN is the default — tier is opt-in, never inferred from absence", ()
 
 test("listActiveAuditActions reproduces the dropdown entries, grouped + ordered", () => {
   const active = listActiveAuditActions();
-  assert.equal(active.length, 89);
+  assert.equal(active.length, 93);
 
   const crud = active.filter((a) => EXACT_REGISTRY[a].kind === "crud_composite");
   const events = active.filter((a) => EXACT_REGISTRY[a].kind === "domain_event");
   assert.equal(crud.length, 26, "CRUD/composite optgroup (22 + converted + reactivated + UPDATE_ENTITLEMENT + soft_deleted)");
   assert.equal(
     events.length,
-    63,
-    "Events optgroup (45 + HUB_LINK_RESENT + invite_resent + GUEST_MLO_DISCLOSURE_ACCEPTED + GUEST_MLO_DATA_RETENTION_EXPIRED + hh_nonqm_type_classified + lead_forked + lead_moved + lead_merged + 5 outreach_series.* + synthetic_login + synthetic_flag_set) + 3 billing.plan_switch.* (G-10R-2b)",
+    67,
+    "Events optgroup (45 + HUB_LINK_RESENT + invite_resent + GUEST_MLO_DISCLOSURE_ACCEPTED + GUEST_MLO_DATA_RETENTION_EXPIRED + hh_nonqm_type_classified + lead_forked + lead_moved + lead_merged + 5 outreach_series.* + synthetic_login + synthetic_flag_set) + 3 billing.plan_switch.* (G-10R-2b) + 4 Home Insight (HI-72)",
   );
 
   // Insertion order: every CRUD verb precedes every domain event (single split).
@@ -146,6 +146,60 @@ test("billing.plan_switch.* (G-10R-2b): the three plan-switch actions are canoni
   }
   // Registering the three exact actions did not add a billing.* family (that is a separate decision).
   assert.equal(matchesAuditActionFamily("billing.plan_switch.started"), null);
+});
+
+// HI-72 (Home Insight v1, spec RELLO-HOME-INSIGHT/_SPEC-FEATURE.md §11.1): the four AuditLog actions
+// the Home Insight Rello units write, registered in one release so no unit needs its own bump.
+const HOME_INSIGHT_ACTIONS = [
+  "billing.meter_cap.updated", // HI-11 Billing "Change cap" PATCH; HI-54 setup saves the cap
+  "agent.phone_verified", // HI-41 the texted code is confirmed
+  "home_insight.sponsorship.created", // HI-55 convert on a GRANTS_ONLY tenant writes the sponsorship
+  "home_insight.sponsorship.moved", // HI-69 the sponsored agent moves to her own account
+] as const;
+
+test("HI-72 Home Insight: the four actions are canonical, active domain events, retained", () => {
+  const active = listActiveAuditActions() as readonly string[];
+  for (const a of HOME_INSIGHT_ACTIONS) {
+    assert.equal(isCanonicalAuditAction(a), true, `${a} must be canonical`);
+    assert.equal(CANONICAL_AUDIT_ACTION_SET.has(a), true, a);
+    const entry = (EXACT_REGISTRY as Record<string, { lifecycle: string; kind: string; tier?: string; description?: string } | undefined>)[a];
+    assert.ok(entry, `${a} must have a registry entry`);
+    assert.equal(entry?.lifecycle, "active", a);
+    assert.equal(entry?.kind, "domain_event", a);
+    assert.equal(entry?.tier, undefined, `${a} must never be tiered (retained by default)`);
+    assert.ok((entry?.description ?? "").includes("HI-"), `${a} names the Home Insight unit that writes it`);
+    assert.equal(active.includes(a), true, `${a} must be in the dropdown denominator`);
+    assert.equal(normalizeAuditAction(a), a, `${a} passes through verbatim`);
+    // Rello's check:audit-actions resolution rule (scripts/check-audit-actions.ts `resolves`):
+    // canonical, or a family, or folds to one. Each action must pass on the first leg alone.
+    assert.equal(matchesAuditActionFamily(a), null, `${a} is an exact entry, not a family`);
+  }
+});
+
+test("HI-72 Home Insight: near-misses are refused and no family was added", () => {
+  for (const bad of [
+    "billing.meter_cap.update",
+    "billing.meter_cap",
+    "billing.meter_caps.updated",
+    "agent.phone_verify",
+    "agent.phone_verification",
+    "home_insight.sponsorship.create",
+    "home_insight.sponsorship.ended",
+    "home_insight.sponsorship.moving",
+    "home-insight.sponsorship.created",
+    "home_insight.sponsorship.moved ",
+    "HOME_INSIGHT.SPONSORSHIP.CREATED",
+  ]) {
+    assert.equal(isCanonicalAuditAction(bad), false, `${JSON.stringify(bad)} must not be canonical`);
+    assert.equal(matchesAuditActionFamily(bad), null, `${JSON.stringify(bad)} must match no family`);
+  }
+  for (const prefix of ["home_insight.", "billing.", "agent."]) {
+    assert.equal(
+      FAMILY_REGISTRY.some((f) => f.prefix === prefix || f.prefix.startsWith(prefix)),
+      false,
+      `no ${prefix} family: these are exact entries (a family is its own decision)`,
+    );
+  }
 });
 
 test("isCanonicalAuditAction narrows known + rejects unknown", () => {
