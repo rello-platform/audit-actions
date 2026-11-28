@@ -328,6 +328,26 @@ declare const EXACT_REGISTRY_DATA: {
         readonly lifecycle: "active";
         readonly kind: "domain_event";
     };
+    readonly "billing.meter_cap.updated": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "A tenant's monthly meter cap (TenantMeterCap, e.g. MORTGAGE_DATA_LOOKUP monthlyCapCents) saved by its owner/admin: Billing \"Change cap\" (HI-11) and the Home Insight setup's required cap (HI-54). One action for the first save and every change; changes carry monthlyCapCents old → new (an unsaved cap reads $0).";
+    };
+    readonly "agent.phone_verified": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An Agent's phone number verified by the texted code (HI-41 confirm route): Agent.phoneVerifiedAt / phoneVerifiedE164 old → new. Identity verification, the phone sibling of user.email_change_confirmed.";
+    };
+    readonly "home_insight.sponsorship.created": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "A loan officer sponsors a realtor's free Home Insight seat: the HomeInsightSponsorship row (status ACTIVE) written inside the realtor-prospect convert transaction on a GRANTS_ONLY tenant (HI-55).";
+    };
+    readonly "home_insight.sponsorship.moved": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "A sponsored agent moves to her own account on upgrade (HI-69 move transaction): sponsorship ACTIVE → MOVED with movedToTenantId and partnershipId; the user's tenant/role move and the lead shares ride in its changes/metadata.";
+    };
     readonly HUB_LINK_ISSUED: {
         readonly lifecycle: "active";
         readonly kind: "domain_event";

@@ -165,6 +165,31 @@ const EXACT_REGISTRY_DATA = {
     "billing.plan_switch.started": { lifecycle: "active", kind: "domain_event" },
     "billing.plan_switch.resumed": { lifecycle: "active", kind: "domain_event" },
     "billing.plan_switch.resolved": { lifecycle: "active", kind: "domain_event" },
+    // HI-72 (Home Insight v1, RELLO-HOME-INSIGHT/_SPEC-FEATURE.md §11.1). The AuditLog actions the Home
+    // Insight Rello units write, registered in one release so no unit needs its own bump. Exact
+    // entries, active, retained (no tier), like billing.plan_switch.*; no home_insight. / billing. /
+    // agent. family is added (a family is its own decision). The spec names none of these strings;
+    // each is named here for the write its unit describes.
+    "billing.meter_cap.updated": {
+        lifecycle: "active",
+        kind: "domain_event",
+        description: "A tenant's monthly meter cap (TenantMeterCap, e.g. MORTGAGE_DATA_LOOKUP monthlyCapCents) saved by its owner/admin: Billing \"Change cap\" (HI-11) and the Home Insight setup's required cap (HI-54). One action for the first save and every change; changes carry monthlyCapCents old → new (an unsaved cap reads $0).",
+    },
+    "agent.phone_verified": {
+        lifecycle: "active",
+        kind: "domain_event",
+        description: "An Agent's phone number verified by the texted code (HI-41 confirm route): Agent.phoneVerifiedAt / phoneVerifiedE164 old → new. Identity verification, the phone sibling of user.email_change_confirmed.",
+    },
+    "home_insight.sponsorship.created": {
+        lifecycle: "active",
+        kind: "domain_event",
+        description: "A loan officer sponsors a realtor's free Home Insight seat: the HomeInsightSponsorship row (status ACTIVE) written inside the realtor-prospect convert transaction on a GRANTS_ONLY tenant (HI-55).",
+    },
+    "home_insight.sponsorship.moved": {
+        lifecycle: "active",
+        kind: "domain_event",
+        description: "A sponsored agent moves to her own account on upgrade (HI-69 move transaction): sponsorship ACTIVE → MOVED with movedToTenantId and partnershipId; the user's tenant/role move and the lead shares ride in its changes/metadata.",
+    },
     HUB_LINK_ISSUED: { lifecycle: "active", kind: "domain_event" },
     // Resend variant of HUB_LINK_ISSUED (issue-magic-link.ts ternary) — mirrors
     // its sibling's `domain_event` classification exactly.
