@@ -348,6 +348,51 @@ declare const EXACT_REGISTRY_DATA: {
         readonly kind: "domain_event";
         readonly description: "A sponsored agent moves to her own account on upgrade (HI-69 move transaction): sponsorship ACTIVE → MOVED with movedToTenantId and partnershipId; the user's tenant/role move and the lead shares ride in its changes/metadata.";
     };
+    readonly "home_insight.mail_campaign.approved": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent approves a recurring mail campaign once (RE-23, POST …/approve).";
+    };
+    readonly "home_insight.mail_campaign.paused": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent pauses a mail campaign (RE-23).";
+    };
+    readonly "home_insight.mail_campaign.skipped": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent skips a mail campaign's next send (RE-23 \"skip next\"; RE-24 honours it).";
+    };
+    readonly "home_insight.mail_campaign.cancelled": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent cancels a mail campaign, which ends the recurrence (RE-23).";
+    };
+    readonly "home_insight.mail_price.updated": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "A mail price (MailPrice: what an agent pays per piece) set or changed (RE-23 reads the row). One action for the first save and every change.";
+    };
+    readonly "home_insight.crm_endpoint.created": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent's own CRM webhook endpoint (ExternalCrmEndpoint) added (RE-29).";
+    };
+    readonly "home_insight.crm_endpoint.rotated": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "The signing secret of an agent's CRM webhook endpoint replaced (RE-29). The secret is never in the row.";
+    };
+    readonly "home_insight.crm_endpoint.disabled": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent's CRM webhook endpoint turned off (RE-29).";
+    };
+    readonly "home_insight.outcome.recorded": {
+        readonly lifecycle: "active";
+        readonly kind: "domain_event";
+        readonly description: "An agent records what happened with a lead: listing appointment set, listing signed or closed (RE-31).";
+    };
     readonly HUB_LINK_ISSUED: {
         readonly lifecycle: "active";
         readonly kind: "domain_event";

@@ -44,6 +44,10 @@ relocation off `AuditLog` (OQ-3).
 
 ## Recent additions
 
+- **v0.18.0 (RE-P1, Home Insight for agents):** nine exact domain-event actions, active and
+  retained — `home_insight.mail_campaign.approved` / `.paused` / `.skipped` / `.cancelled` (RE-23, RE-24),
+  `home_insight.mail_price.updated` (RE-23), `home_insight.crm_endpoint.created` / `.rotated` /
+  `.disabled` (RE-29) and `home_insight.outcome.recorded` (RE-31). No new family.
 - **v0.17.0 (HI-72, Home Insight v1):** four exact domain-event actions, active and
   retained — `billing.meter_cap.updated` (HI-11 Change cap, HI-54 setup cap),
   `agent.phone_verified` (HI-41), `home_insight.sponsorship.created` (HI-55) and
