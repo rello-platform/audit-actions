@@ -271,6 +271,64 @@ const EXACT_REGISTRY_DATA = {
     description:
       "A sponsored agent moves to her own account on upgrade (HI-69 move transaction): sponsorship ACTIVE → MOVED with movedToTenantId and partnershipId; the user's tenant/role move and the lead shares ride in its changes/metadata.",
   },
+  // RE-P1 (Home Insight for agents, RELLO-HOME-INSIGHT/RE-AGENTS-SPEC-261213.md, unit RE-P1): the
+  // campaign, price, CRM-endpoint and outcome actions, registered in one release. Exact entries,
+  // active, retained (no tier), like the HI-72 four above; no family. The spec names the events,
+  // not the strings; each follows HI-72's home_insight.<object>.<past participle> shape.
+  "home_insight.mail_campaign.approved": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent approves a recurring mail campaign once (RE-23, POST …/approve).",
+  },
+  "home_insight.mail_campaign.paused": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent pauses a mail campaign (RE-23).",
+  },
+  "home_insight.mail_campaign.skipped": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent skips a mail campaign's next send (RE-23 \"skip next\"; RE-24 honours it).",
+  },
+  "home_insight.mail_campaign.cancelled": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent cancels a mail campaign, which ends the recurrence (RE-23).",
+  },
+  "home_insight.mail_price.updated": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "A mail price (MailPrice: what an agent pays per piece) set or changed (RE-23 reads the row). One action for the first save and every change.",
+  },
+  "home_insight.crm_endpoint.created": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent's own CRM webhook endpoint (ExternalCrmEndpoint) added (RE-29).",
+  },
+  "home_insight.crm_endpoint.rotated": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "The signing secret of an agent's CRM webhook endpoint replaced (RE-29). The secret is never in the row.",
+  },
+  "home_insight.crm_endpoint.disabled": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent's CRM webhook endpoint turned off (RE-29).",
+  },
+  "home_insight.outcome.recorded": {
+    lifecycle: "active",
+    kind: "domain_event",
+    description:
+      "An agent records what happened with a lead: listing appointment set, listing signed or closed (RE-31).",
+  },
   HUB_LINK_ISSUED: { lifecycle: "active", kind: "domain_event" },
   // Resend variant of HUB_LINK_ISSUED (issue-magic-link.ts ternary) — mirrors
   // its sibling's `domain_event` classification exactly.

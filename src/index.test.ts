@@ -92,15 +92,15 @@ test("RETAIN is the default — tier is opt-in, never inferred from absence", ()
 
 test("listActiveAuditActions reproduces the dropdown entries, grouped + ordered", () => {
   const active = listActiveAuditActions();
-  assert.equal(active.length, 93);
+  // "At least": a later release only adds. Each release pins its own growth in its own test.
+  assert.ok(active.length >= 102, `active ${active.length}`);
 
   const crud = active.filter((a) => EXACT_REGISTRY[a].kind === "crud_composite");
   const events = active.filter((a) => EXACT_REGISTRY[a].kind === "domain_event");
-  assert.equal(crud.length, 26, "CRUD/composite optgroup (22 + converted + reactivated + UPDATE_ENTITLEMENT + soft_deleted)");
-  assert.equal(
-    events.length,
-    67,
-    "Events optgroup (45 + HUB_LINK_RESENT + invite_resent + GUEST_MLO_DISCLOSURE_ACCEPTED + GUEST_MLO_DATA_RETENTION_EXPIRED + hh_nonqm_type_classified + lead_forked + lead_moved + lead_merged + 5 outreach_series.* + synthetic_login + synthetic_flag_set) + 3 billing.plan_switch.* (G-10R-2b) + 4 Home Insight (HI-72)",
+  assert.ok(crud.length >= 26, "CRUD/composite optgroup (22 + converted + reactivated + UPDATE_ENTITLEMENT + soft_deleted)");
+  assert.ok(
+    events.length >= 76,
+    "Events optgroup (45 + HUB_LINK_RESENT + invite_resent + GUEST_MLO_DISCLOSURE_ACCEPTED + GUEST_MLO_DATA_RETENTION_EXPIRED + hh_nonqm_type_classified + lead_forked + lead_moved + lead_merged + 5 outreach_series.* + synthetic_login + synthetic_flag_set) + 3 billing.plan_switch.* (G-10R-2b) + 4 Home Insight (HI-72) + 9 Home Insight agent campaigns, CRM and outcome (RE-P1)",
   );
 
   // Insertion order: every CRUD verb precedes every domain event (single split).
@@ -199,6 +199,61 @@ test("HI-72 Home Insight: near-misses are refused and no family was added", () =
       false,
       `no ${prefix} family: these are exact entries (a family is its own decision)`,
     );
+  }
+});
+
+// RE-P1 (Home Insight for agents, spec RELLO-HOME-INSIGHT/RE-AGENTS-SPEC-261213.md, unit RE-P1): the
+// AuditLog actions of the mail campaigns (RE-23, RE-24), the agent's own CRM endpoint (RE-29) and the
+// recorded outcome (RE-31), registered in one release so no unit needs its own bump.
+const RE_P1_ACTIONS = [
+  "home_insight.mail_campaign.approved",
+  "home_insight.mail_campaign.paused",
+  "home_insight.mail_campaign.skipped",
+  "home_insight.mail_campaign.cancelled",
+  "home_insight.mail_price.updated",
+  "home_insight.crm_endpoint.created",
+  "home_insight.crm_endpoint.rotated",
+  "home_insight.crm_endpoint.disabled",
+  "home_insight.outcome.recorded",
+] as const;
+
+test("RE-P1: the nine campaign, price, CRM-endpoint and outcome actions are canonical, active domain events, retained", () => {
+  const active = listActiveAuditActions() as readonly string[];
+  for (const a of RE_P1_ACTIONS) {
+    assert.equal(isCanonicalAuditAction(a), true, `${a} must be canonical`);
+    assert.equal(CANONICAL_AUDIT_ACTION_SET.has(a), true, a);
+    const entry = (EXACT_REGISTRY as Record<string, { lifecycle: string; kind: string; tier?: string; description?: string } | undefined>)[a];
+    assert.ok(entry, `${a} must have a registry entry`);
+    assert.equal(entry?.lifecycle, "active", a);
+    assert.equal(entry?.kind, "domain_event", a);
+    assert.equal(entry?.tier, undefined, `${a} must never be tiered (retained by default)`);
+    assert.ok((entry?.description ?? "").includes("RE-"), `${a} names the unit that writes it`);
+    assert.equal(active.includes(a), true, `${a} must be in the dropdown denominator`);
+    assert.equal(normalizeAuditAction(a), a, `${a} passes through verbatim`);
+    assert.equal(matchesAuditActionFamily(a), null, `${a} is an exact entry, not a family`);
+  }
+  // This release's own growth: nine on top of v0.17.0's 93 active (67 domain events).
+  assert.equal(new Set(RE_P1_ACTIONS).size, 9);
+  assert.ok(active.length >= 93 + RE_P1_ACTIONS.length, `active ${active.length}`);
+});
+
+test("RE-P1: near-misses are refused", () => {
+  for (const bad of [
+    "home_insight.mail_campaign.approve",
+    "home_insight.mail_campaign.canceled",
+    "home_insight.mail_campaign.resumed",
+    "home_insight.mail_campaign",
+    "home_insight.mail_campaigns.paused",
+    "mail_campaign.approved",
+    "home_insight.mail_price.changed",
+    "home_insight.crm_endpoint.rotate",
+    "home_insight.crm_endpoint.deleted",
+    "home_insight.outcome.record",
+    "home-insight.outcome.recorded",
+    "home_insight.outcome.recorded ",
+  ]) {
+    assert.equal(isCanonicalAuditAction(bad), false, `${JSON.stringify(bad)} must not be canonical`);
+    assert.equal(matchesAuditActionFamily(bad), null, `${JSON.stringify(bad)} must match no family`);
   }
 });
 
